@@ -287,124 +287,133 @@ export const PalletDetail: React.FC<PalletDetailProps> = ({
         </div>
       </div>
 
-      <div className="flex-1 flex flex-col lg:flex-row p-4 lg:p-8 gap-6 lg:gap-8 overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row p-3 lg:p-6 gap-4 lg:gap-6 overflow-y-auto lg:overflow-hidden min-h-0">
         {/* Selector de Materiales */}
         {!isClosed && (
-          <div className="w-full lg:w-[450px] flex-shrink-0">
-            <div className="bg-zinc-900 p-6 lg:p-8 rounded-[2rem] border border-zinc-800 shadow-2xl flex flex-col gap-6">
-              <h3 className="text-[10px] font-black text-zinc-600 uppercase tracking-widest italic flex items-center gap-2">
-                <ClipboardCheck className="w-4 h-4" /> Selección de Material
-              </h3>
-              
-              <div className="relative">
-                {!selectedMaterial ? (
-                  <div className="relative group">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-700 group-focus-within:text-amber-500 transition-colors" />
-                    <input 
-                      type="text"
-                      autoFocus
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="SKU O DESCRIPCIÓN..."
-                      className="w-full pl-12 pr-4 py-4 bg-zinc-950 border border-zinc-800 text-white rounded-2xl focus:ring-2 focus:ring-amber-500 outline-none font-black tracking-tighter placeholder:text-zinc-800 uppercase"
-                    />
-                    {filteredMaterials.length > 0 && (
-                      <div className="absolute top-full mt-2 w-full bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl z-50 overflow-hidden ring-1 ring-white/5">
-                        {filteredMaterials.map(m => (
-                          <button 
-                            key={m.sku} 
-                            onClick={() => { setSelectedMaterial(m); setSearchQuery(''); }}
-                            className="w-full p-4 text-left hover:bg-amber-500/10 border-b border-zinc-800 last:border-0 group flex flex-col"
-                          >
-                            <span className="font-mono text-amber-500 text-sm font-black italic tracking-tighter group-hover:scale-105 origin-left transition-transform">{m.sku}</span>
-                            <span className="text-zinc-500 text-[10px] font-bold uppercase truncate">{m.description}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="p-5 bg-zinc-950 border-2 border-amber-500/40 rounded-2xl flex justify-between items-center animate-in fade-in zoom-in duration-200">
-                    <div className="overflow-hidden">
-                      <div className="font-mono text-amber-500 font-black text-lg italic leading-none truncate tracking-tighter">{selectedMaterial.sku}</div>
-                      <div className="text-zinc-400 text-[10px] font-bold uppercase mt-1 truncate">{selectedMaterial.description}</div>
-                      {selectedMaterial.boxesPerPallet && (
-                        <div className="text-amber-500/60 text-[9px] font-black uppercase mt-1">Capacidad: {selectedMaterial.boxesPerPallet} cajas/pallet</div>
+          <div className="w-full lg:w-[410px] xl:w-[440px] flex-shrink-0 flex flex-col lg:h-full min-h-0">
+            <div className="bg-zinc-900 rounded-[1.75rem] border border-zinc-800 shadow-2xl flex flex-col max-h-full min-h-0">
+              {/* Top: Search / Selected Material (outside scroll so dropdown never clips) */}
+              <div className="p-4 lg:p-5 pb-3 flex-shrink-0 relative z-30 space-y-3 border-b border-zinc-800/60">
+                <h3 className="text-[10px] font-black text-zinc-500 uppercase tracking-widest italic flex items-center gap-2">
+                  <ClipboardCheck className="w-3.5 h-3.5 text-amber-500" /> Selección de Material
+                </h3>
+                
+                <div className="relative">
+                  {!selectedMaterial ? (
+                    <div className="relative group">
+                      <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 group-focus-within:text-amber-500 transition-colors" />
+                      <input 
+                        type="text"
+                        autoFocus
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="SKU O DESCRIPCIÓN..."
+                        className="w-full pl-10 pr-4 py-2.5 bg-zinc-950 border border-zinc-800 text-sm text-white rounded-xl focus:ring-2 focus:ring-amber-500 outline-none font-black tracking-tighter placeholder:text-zinc-700 uppercase"
+                      />
+                      {filteredMaterials.length > 0 && (
+                        <div className="absolute top-full mt-1.5 w-full bg-zinc-900 border border-zinc-700 rounded-xl shadow-2xl z-50 overflow-y-auto max-h-60 ring-1 ring-white/10">
+                          {filteredMaterials.map(m => (
+                            <button 
+                              key={m.sku} 
+                              onClick={() => { setSelectedMaterial(m); setSearchQuery(''); }}
+                              className="w-full px-3.5 py-2.5 text-left hover:bg-amber-500/10 border-b border-zinc-800 last:border-0 group flex flex-col"
+                            >
+                              <span className="font-mono text-amber-500 text-xs font-black italic tracking-tighter group-hover:scale-[1.02] origin-left transition-transform">{m.sku}</span>
+                              <span className="text-zinc-400 text-[10px] font-bold uppercase truncate">{m.description}</span>
+                            </button>
+                          ))}
+                        </div>
                       )}
                     </div>
-                    <button onClick={() => setSelectedMaterial(null)} className="p-2 hover:bg-zinc-800 rounded-lg text-zinc-600 ml-2"><X className="w-5 h-5"/></button>
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-[10px] font-black text-zinc-600 uppercase tracking-widest ml-2">Unidades</label>
-                <div className="flex flex-col gap-2">
-                  <input 
-                    type="number" 
-                    min="1"
-                    value={quantity}
-                    onChange={(e) => setQuantity(parseInt(e.target.value) || 0)}
-                    onKeyPress={(e) => e.key === 'Enter' && handleAddItem()}
-                    className="w-full p-3 bg-zinc-950 border border-zinc-800 text-2xl font-black text-amber-500 text-center rounded-2xl focus:ring-2 focus:ring-amber-500 outline-none tabular-nums tracking-tighter"
-                  />
-                  {selectedMaterial?.boxesPerPallet && quantity > 0 && (
-                    <div className="px-4 py-2 bg-amber-500/5 rounded-xl border border-amber-500/10 animate-in fade-in slide-in-from-top-1">
-                      <p className="text-[9px] font-black text-amber-500/80 uppercase tracking-widest text-center">
-                        Distribución estimada: {Math.ceil(quantity / selectedMaterial.boxesPerPallet)} Pallet(s)
-                      </p>
+                  ) : (
+                    <div className="px-3.5 py-2.5 bg-zinc-950 border-2 border-amber-500/40 rounded-xl flex justify-between items-center animate-in fade-in zoom-in duration-200">
+                      <div className="overflow-hidden min-w-0">
+                        <div className="font-mono text-amber-500 font-black text-base italic leading-tight truncate tracking-tighter">{selectedMaterial.sku}</div>
+                        <div className="text-zinc-400 text-[10px] font-bold uppercase mt-0.5 truncate">{selectedMaterial.description}</div>
+                        {selectedMaterial.boxesPerPallet && (
+                          <div className="text-amber-500/70 text-[9px] font-black uppercase mt-0.5">Capacidad: {selectedMaterial.boxesPerPallet} cajas/pallet</div>
+                        )}
+                      </div>
+                      <button onClick={() => setSelectedMaterial(null)} className="p-1.5 hover:bg-zinc-800 rounded-lg text-zinc-500 hover:text-white ml-2 flex-shrink-0"><X className="w-4 h-4"/></button>
                     </div>
                   )}
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="text-[9px] font-black text-zinc-600 uppercase tracking-widest ml-1">Viaje (Opcional)</label>
-                  <input 
-                    type="text"
-                    value={tripNumber}
-                    onChange={(e) => setTripNumber(e.target.value)}
-                    placeholder="VIAJE..."
-                    className="w-full p-2 bg-zinc-950 border border-zinc-800 text-xs font-bold text-zinc-300 rounded-xl focus:ring-1 focus:ring-amber-500 outline-none uppercase"
-                  />
+              {/* Middle: Vertical Scrollable Form Fields */}
+              <div className="flex-1 overflow-y-auto min-h-0 px-4 lg:px-5 py-3 space-y-3">
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest ml-1">Unidades</label>
+                  <div className="flex flex-col gap-1.5">
+                    <input 
+                      type="number" 
+                      min="1"
+                      value={quantity}
+                      onChange={(e) => setQuantity(parseInt(e.target.value) || 0)}
+                      onKeyPress={(e) => e.key === 'Enter' && handleAddItem()}
+                      className="w-full p-2 bg-zinc-950 border border-zinc-800 text-xl font-black text-amber-500 text-center rounded-xl focus:ring-2 focus:ring-amber-500 outline-none tabular-nums tracking-tighter"
+                    />
+                    {selectedMaterial?.boxesPerPallet && quantity > 0 && (
+                      <div className="px-3 py-1 bg-amber-500/5 rounded-lg border border-amber-500/15 animate-in fade-in slide-in-from-top-1">
+                        <p className="text-[9px] font-black text-amber-500/80 uppercase tracking-widest text-center">
+                          Distribución estimada: {Math.ceil(quantity / selectedMaterial.boxesPerPallet)} Pallet(s)
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-[9px] font-black text-zinc-500 uppercase tracking-widest ml-1">Viaje (Opcional)</label>
+                    <input 
+                      type="text"
+                      value={tripNumber}
+                      onChange={(e) => setTripNumber(e.target.value)}
+                      placeholder="VIAJE..."
+                      className="w-full p-2 bg-zinc-950 border border-zinc-800 text-xs font-bold text-zinc-300 rounded-xl focus:ring-1 focus:ring-amber-500 outline-none uppercase"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[9px] font-black text-zinc-500 uppercase tracking-widest ml-1">Entrega (Opcional)</label>
+                    <input 
+                      type="text"
+                      value={deliveryNumber}
+                      onChange={(e) => setDeliveryNumber(e.target.value)}
+                      placeholder="ENTREGA..."
+                      className="w-full p-2 bg-zinc-950 border border-zinc-800 text-xs font-bold text-zinc-300 rounded-xl focus:ring-1 focus:ring-amber-500 outline-none uppercase"
+                    />
+                  </div>
+                </div>
+
                 <div className="space-y-1">
-                  <label className="text-[9px] font-black text-zinc-600 uppercase tracking-widest ml-1">Entrega (Opcional)</label>
+                  <label className="text-[9px] font-black text-zinc-500 uppercase tracking-widest ml-1">Nota (Opcional)</label>
                   <input 
                     type="text"
-                    value={deliveryNumber}
-                    onChange={(e) => setDeliveryNumber(e.target.value)}
-                    placeholder="ENTREGA..."
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder="OBSERVACIONES..."
                     className="w-full p-2 bg-zinc-950 border border-zinc-800 text-xs font-bold text-zinc-300 rounded-xl focus:ring-1 focus:ring-amber-500 outline-none uppercase"
                   />
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <label className="text-[9px] font-black text-zinc-600 uppercase tracking-widest ml-1">Nota (Opcional)</label>
-                <input 
-                  type="text"
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder="OBSERVACIONES..."
-                  className="w-full p-2 bg-zinc-950 border border-zinc-800 text-xs font-bold text-zinc-300 rounded-xl focus:ring-1 focus:ring-amber-500 outline-none uppercase"
-                />
+              {/* Bottom: Pinned Action Button */}
+              <div className="p-4 lg:p-5 pt-3 border-t border-zinc-800/80 flex-shrink-0">
+                <Button 
+                  onClick={() => handleAddItem()} 
+                  disabled={!selectedMaterial || quantity < 1} 
+                  className="w-full py-3 text-base italic font-black rounded-xl"
+                >
+                  <Plus className="w-5 h-5 mr-2" /> Cargar Material
+                </Button>
               </div>
-
-              <Button 
-                onClick={() => handleAddItem()} 
-                disabled={!selectedMaterial || quantity < 1} 
-                className="w-full py-4 text-xl italic font-black rounded-2xl"
-              >
-                <Plus className="w-6 h-6 mr-3" /> Cargar Material
-              </Button>
             </div>
           </div>
         )}
 
         {/* Listado de Carga */}
-        <div className="flex-1 bg-zinc-900/40 border border-zinc-800 rounded-[2.5rem] flex flex-col overflow-hidden shadow-inner backdrop-blur-sm">
+        <div className="flex-1 min-h-[300px] lg:min-h-0 bg-zinc-900/40 border border-zinc-800 rounded-[2rem] flex flex-col overflow-hidden shadow-inner backdrop-blur-sm">
           <div className="p-6 border-b border-zinc-800 flex justify-between items-center bg-zinc-900/60">
              <h3 className="text-sm font-black text-zinc-300 uppercase italic tracking-widest flex items-center gap-3">
                 <PackageSearch className="w-5 h-5 text-zinc-600" /> Manifiesto de Carga
