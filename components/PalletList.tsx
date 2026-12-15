@@ -5,11 +5,13 @@ import { Pallet, PalletStatus } from '../types.ts';
 import { Button } from './ui/Button.tsx';
 import { 
   Plus, Box, PackageOpen, Edit, Trash2, FileBarChart, 
-  CheckSquare, Square, X, Lock, Trash, Printer, Download, Truck
+  CheckSquare, Square, X, Lock, Trash, Printer, Download, Truck, RotateCcw
 } from 'lucide-react';
 
 interface PalletListProps {
   pallets: Pallet[];
+  nextPalletNumber?: number;
+  onResetPalletNumbers?: () => void;
   onAddPallet: () => void;
   onSelectPallet: (pallet: Pallet) => void;
   onDeletePallet: (id: string) => void;
@@ -22,6 +24,8 @@ interface PalletListProps {
 
 export const PalletList: React.FC<PalletListProps> = ({ 
   pallets, 
+  nextPalletNumber,
+  onResetPalletNumbers,
   onAddPallet, 
   onSelectPallet, 
   onDeletePallet,
@@ -171,18 +175,29 @@ export const PalletList: React.FC<PalletListProps> = ({
            <h2 className="text-2xl font-bold text-zinc-100">Cargas Cepas</h2>
            <p className="text-zinc-400">Gestión de carga y control de pallets de Cepas.</p>
         </div>
-        <div className="flex gap-4 flex-wrap">
+        <div className="flex gap-3 flex-wrap items-center">
            <div className="flex items-center gap-2 px-4 py-2 bg-zinc-900 rounded shadow-sm border border-zinc-800">
-              <div className="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)]"></div>
+              <div className="w-2 h-2 rounded-full bg-amber-500"></div>
               <span className="text-sm font-medium text-zinc-300">Total Unid: {totalUnits}</span>
            </div>
            
            <Button variant="secondary" onClick={onOpenReport}>
              <FileBarChart className="w-4 h-4 mr-2" /> Resumen Inventario
            </Button>
+
+           {onResetPalletNumbers && (
+             <Button
+               variant="secondary"
+               onClick={onResetPalletNumbers}
+               title="Reiniciar contador de pallets a #1 conservando los ya enviados en el historial"
+               className="bg-zinc-900 border-zinc-800 hover:border-amber-500/40 text-zinc-300 hover:text-white"
+             >
+               <RotateCcw className="w-4 h-4 mr-2 text-amber-500" /> Reset a #1
+             </Button>
+           )}
            
            <Button onClick={onAddPallet}>
-             <Plus className="w-4 h-4 mr-2" /> Nuevo Pallet
+             <Plus className="w-4 h-4 mr-2" /> Nuevo Pallet{nextPalletNumber !== undefined ? ` (#${nextPalletNumber})` : ''}
            </Button>
         </div>
       </div>

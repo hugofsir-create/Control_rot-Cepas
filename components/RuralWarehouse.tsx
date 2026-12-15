@@ -24,7 +24,8 @@ import {
   Tag, 
   Info, 
   ArrowRight,
-  ClipboardList
+  ClipboardList,
+  RotateCcw
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { formatDateFull } from '../services/weekUtils.ts';
@@ -35,6 +36,8 @@ interface RuralWarehouseProps {
   ruralMaterials: Material[];
   setRuralMaterials: React.Dispatch<React.SetStateAction<Material[]>> | ((updater: React.SetStateAction<Material[]>) => void | Promise<void>);
   remitos: RuralRemito[];
+  nextPalletNumber?: number;
+  onResetPalletNumbers?: () => void;
   onAddPallet: () => void;
   onSelectPallet: (pallet: Pallet) => void;
   onDeletePallet: (id: string) => void;
@@ -52,6 +55,8 @@ export const RuralWarehouse: React.FC<RuralWarehouseProps> = ({
   ruralMaterials,
   setRuralMaterials,
   remitos,
+  nextPalletNumber,
+  onResetPalletNumbers,
   onAddPallet,
   onSelectPallet,
   onDeletePallet,
@@ -307,13 +312,25 @@ export const RuralWarehouse: React.FC<RuralWarehouseProps> = ({
               Grupos de Remito ({remitos.length})
             </Button>
 
+            {onResetPalletNumbers && (
+              <Button
+                variant="secondary"
+                onClick={onResetPalletNumbers}
+                title="Reiniciar contador de pallets a #1 conservando los remitidos en el historial"
+                className="bg-zinc-950 border-zinc-800 hover:border-amber-500/40 text-zinc-200 hover:text-white font-bold py-2.5 text-xs shadow-sm"
+              >
+                <RotateCcw className="w-4 h-4 mr-2 text-amber-500" />
+                Reset a #1
+              </Button>
+            )}
+
             <Button
               variant="primary"
               onClick={onAddPallet}
               className="bg-amber-500 hover:bg-amber-400 text-black font-black py-2.5 text-xs shadow-md border-amber-500"
             >
               <Plus className="w-4 h-4 mr-1 text-black" />
-              Nuevo Pallet
+              Nuevo Pallet{nextPalletNumber !== undefined ? ` (#${nextPalletNumber})` : ''}
             </Button>
           </div>
         </div>

@@ -38,7 +38,8 @@ import {
   setDoc, 
   doc, 
   deleteDoc, 
-  getDocFromServer 
+  getDocFromServer,
+  writeBatch
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from './services/firebase.ts';
 import { 
@@ -220,35 +221,74 @@ const App: React.FC = () => {
     await saveMaterialsToDatabase('ruralMaterials', resolved, ruralMaterials);
   };
 
+  const sanitizePalletForFirestore = (pallet: Pallet): Record<string, any> => {
+    const cleanItems = pallet.items.map(item => {
+      const cleanItem: Record<string, any> = {};
+      Object.entries(item).forEach(([k, v]) => {
+        if (v !== undefined) cleanItem[k] = v;
+      });
+      return cleanItem;
+    });
+
+    const cleanPallet: Record<string, any> = {};
+    Object.entries(pallet).forEach(([k, v]) => {
+      if (k === 'items') {
+        cleanPallet.items = cleanItems;
+      } else if (v !== undefined) {
+        cleanPallet[k] = v;
+      }
+    });
+    return cleanPallet;
+  };
+
   const setPallets = async (updater: React.SetStateAction<Pallet[]>) => {
     const resolved = typeof updater === 'function' ? updater(pallets) : updater;
     localSetPallets(resolved);
 
-    const currentIds = new Set(pallets.map(p => p.id));
     const newIds = new Set(resolved.map(p => p.id));
+    const toWrite: Pallet[] = [];
+    const toDelete: string[] = [];
 
-    // Guardar/Actualizar
     for (const p of resolved) {
       const existing = pallets.find(old => old.id === p.id);
       if (!existing || JSON.stringify(existing) !== JSON.stringify(p)) {
-        try {
-          await setDoc(doc(db, 'pallets', p.id), p);
-        } catch (e) {
-          handleFirestoreError(e, OperationType.WRITE, `pallets/${p.id}`);
+        toWrite.push(p);
+      }
+    }
+
+    if (resolved.length < pallets.length && pallets.length > 0) {
+      for (const p of pallets) {
+        if (!newIds.has(p.id)) {
+          toDelete.push(p.id);
         }
       }
     }
 
-    // Borrar eliminados (con salvaguarda de tamaño local y conexión viva)
-    if (resolved.length < pallets.length && pallets.length > 0) {
-      for (const p of pallets) {
-        if (!newIds.has(p.id)) {
-          try {
-            await deleteDoc(doc(db, 'pallets', p.id));
-          } catch (e) {
-            handleFirestoreError(e, OperationType.DELETE, `pallets/${p.id}`);
-          }
+    const CHUNK_SIZE = 400;
+    const ops: Array<{ type: 'set'; pallet: Pallet } | { type: 'delete'; id: string }> = [
+      ...toWrite.map(pallet => ({ type: 'set' as const, pallet })),
+      ...toDelete.map(id => ({ type: 'delete' as const, id }))
+    ];
+
+    for (let i = 0; i < ops.length; i += CHUNK_SIZE) {
+      const chunk = ops.slice(i, i + CHUNK_SIZE);
+      const batch = writeBatch(db);
+      for (const op of chunk) {
+        if (op.type === 'set') {
+          batch.set(doc(db, 'pallets', op.pallet.id), sanitizePalletForFirestore(op.pallet));
+        } else {
+          batch.delete(doc(db, 'pallets', op.id));
         }
+      }
+      try {
+        await batch.commit();
+      } catch (e) {
+        const hasDeletesOnly = chunk.every(op => op.type === 'delete');
+        handleFirestoreError(
+          e,
+          hasDeletesOnly ? OperationType.DELETE : OperationType.WRITE,
+          'pallets/batch'
+        );
       }
     }
   };
@@ -372,11 +412,18 @@ const App: React.FC = () => {
     setActivityLogs(prev => [newLog, ...prev].slice(0, 100)); // Keep last 100 logs
   };
 
+  const activeSeqCentral = pallets.filter(p => p.warehouse !== 'LA_RURAL' && !p.sequenceArchived);
+  const nextCentralNumber = activeSeqCentral.length > 0
+    ? Math.max(...activeSeqCentral.map(p => p.number)) + 1
+    : 1;
+
+  const activeSeqRural = pallets.filter(p => p.warehouse === 'LA_RURAL' && !p.sequenceArchived);
+  const nextRuralNumber = activeSeqRural.length > 0
+    ? Math.max(...activeSeqRural.map(p => p.number)) + 1
+    : 1;
+
   const handleCreatePallet = () => {
-    const centralPallets = pallets.filter(p => p.warehouse !== 'LA_RURAL');
-    const nextNumber = centralPallets.length > 0 
-      ? Math.max(...centralPallets.map(p => p.number)) + 1 
-      : 1;
+    const nextNumber = nextCentralNumber;
 
     const newPallet: Pallet = {
       id: typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Math.random().toString(36).substring(2),
@@ -395,10 +442,7 @@ const App: React.FC = () => {
 
   // Creación específica para Bodega La Rural con numeración independiente
   const handleCreateRuralPallet = () => {
-    const ruralPallets = pallets.filter(p => p.warehouse === 'LA_RURAL');
-    const nextNumber = ruralPallets.length > 0 
-      ? Math.max(...ruralPallets.map(p => p.number)) + 1 
-      : 1;
+    const nextNumber = nextRuralNumber;
 
     const newPallet: Pallet = {
       id: typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Math.random().toString(36).substring(2),
@@ -413,6 +457,57 @@ const App: React.FC = () => {
     setSelectedPalletId(newPallet.id);
     setView('PALLET_DETAIL');
     addLog('Pallet Rural Creado', `Se inició el Pallet #${nextNumber} en Bodega La Rural`, 'SUCCESS');
+  };
+
+  const handleResetPalletNumbers = (warehouse: 'CENTRAL' | 'LA_RURAL') => {
+    const isRural = warehouse === 'LA_RURAL';
+    const warehouseLabel = isRural ? 'Bodega La Rural' : 'Cargas Cepas';
+    const whPallets = pallets.filter(p => (isRural ? p.warehouse === 'LA_RURAL' : p.warehouse !== 'LA_RURAL'));
+
+    const isDispatchedOrRemitted = (p: Pallet) =>
+      isRural
+        ? (!!p.remitoNumber || p.status === PalletStatus.REMITTED || p.status === PalletStatus.SENT)
+        : p.status === PalletStatus.SENT;
+
+    const activePallets = whPallets
+      .filter(p => !isDispatchedOrRemitted(p))
+      .sort((a, b) => a.number - b.number || new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+
+    const dispatchedUnarchived = whPallets.filter(p => isDispatchedOrRemitted(p) && !p.sequenceArchived);
+    const activeNeedsRenumber = activePallets.some((p, idx) => p.number !== idx + 1);
+
+    if (dispatchedUnarchived.length === 0 && !activeNeedsRenumber) {
+      alert(`La numeración de pallets en ${warehouseLabel} ya comienza en #1.`);
+      return;
+    }
+
+    const confirmMessage = activePallets.length > 0
+      ? `¿Reiniciar la numeración de ${warehouseLabel} a #1?\n\n• Los ${dispatchedUnarchived.length} pallets ya enviados/remitidos se conservarán intactos en el historial.\n• Los ${activePallets.length} pallets activos actuales se renumerarán desde #1.\n• El próximo pallet nuevo será #${activePallets.length + 1}.`
+      : `¿Reiniciar la numeración de ${warehouseLabel} a #1?\n\n• Los ${dispatchedUnarchived.length} pallets ya enviados/remitidos se conservarán intactos en el historial.\n• El próximo pallet que crees volverá a ser el Pallet #1.`;
+
+    if (!confirm(confirmMessage)) return;
+
+    const renumberMap = new Map<string, number>();
+    activePallets.forEach((p, idx) => {
+      renumberMap.set(p.id, idx + 1);
+    });
+    const archiveIds = new Set(dispatchedUnarchived.map(p => p.id));
+
+    setPallets(prev => prev.map(p => {
+      if (renumberMap.has(p.id)) {
+        return { ...p, number: renumberMap.get(p.id)!, sequenceArchived: false };
+      }
+      if (archiveIds.has(p.id)) {
+        return { ...p, sequenceArchived: true };
+      }
+      return p;
+    }));
+
+    addLog(
+      'Numeración Reiniciada',
+      `Se reinició el contador de pallets en ${warehouseLabel}. Próximo pallet: #${activePallets.length + 1}`,
+      'INFO'
+    );
   };
 
   // Agrupación con número de remito para Bodega La Rural
@@ -596,6 +691,8 @@ const App: React.FC = () => {
             ruralMaterials={ruralMaterials}
             setRuralMaterials={setRuralMaterials}
             remitos={ruralRemitos}
+            nextPalletNumber={nextRuralNumber}
+            onResetPalletNumbers={() => handleResetPalletNumbers('LA_RURAL')}
             onAddPallet={handleCreateRuralPallet}
             onSelectPallet={(p) => { setSelectedPalletId(p.id); setView('PALLET_DETAIL'); }}
             onDeletePallet={(id) => {
@@ -632,7 +729,13 @@ const App: React.FC = () => {
         const currentPallet = pallets.find(p => p.id === selectedPalletId);
         if (!currentPallet) return <div className="p-20 text-center opacity-50 font-black uppercase italic tracking-widest">Pallet No Encontrado</div>;
         const isRural = currentPallet.warehouse === 'LA_RURAL';
-        const relevantPallets = pallets.filter(p => isRural ? p.warehouse === 'LA_RURAL' : p.warehouse !== 'LA_RURAL');
+        const relevantPallets = pallets.filter(p =>
+          (isRural ? p.warehouse === 'LA_RURAL' : p.warehouse !== 'LA_RURAL') &&
+          !p.sequenceArchived &&
+          (isRural
+            ? (!p.remitoNumber && p.status !== PalletStatus.REMITTED && p.status !== PalletStatus.SENT)
+            : p.status !== PalletStatus.SENT)
+        );
         const relevantMaterials = isRural && ruralMaterials.length > 0 ? ruralMaterials : materials;
 
         return (
@@ -659,7 +762,7 @@ const App: React.FC = () => {
               const count = overflow.length;
               
               setPallets(prev => {
-                const whPallets = prev.filter(pal => isRural ? pal.warehouse === 'LA_RURAL' : pal.warehouse !== 'LA_RURAL');
+                const whPallets = prev.filter(pal => (isRural ? pal.warehouse === 'LA_RURAL' : pal.warehouse !== 'LA_RURAL') && !pal.sequenceArchived);
                 const currentMax = whPallets.length > 0 ? Math.max(...whPallets.map(p => p.number)) : 0;
                 let nextNum = currentMax + 1;
                 
@@ -727,6 +830,8 @@ const App: React.FC = () => {
       default:
         return <PalletList 
             pallets={pallets.filter(p => p.warehouse !== 'LA_RURAL' && p.status !== PalletStatus.SENT)} 
+            nextPalletNumber={nextCentralNumber}
+            onResetPalletNumbers={() => handleResetPalletNumbers('CENTRAL')}
             onAddPallet={handleCreatePallet} 
             onSelectPallet={(p) => { setSelectedPalletId(p.id); setView('PALLET_DETAIL'); }} 
             onDeletePallet={(id) => {

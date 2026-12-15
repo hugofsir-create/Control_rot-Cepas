@@ -29,7 +29,8 @@
         "warehouse": { "type": "string" },
         "remitoNumber": { "type": "string" },
         "remitoDate": { "type": "string" },
-        "remitoId": { "type": "string" }
+        "remitoId": { "type": "string" },
+        "sequenceArchived": { "type": "boolean" }
       },
       "required": ["id", "number", "items", "status", "createdAt"]
     },

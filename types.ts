@@ -37,6 +37,7 @@ export interface Pallet {
   remitoNumber?: string;
   remitoDate?: string;
   remitoId?: string;
+  sequenceArchived?: boolean;
 }
 
 export interface RuralRemito {
