@@ -155,7 +155,7 @@ export const RuralWeeklyReport: React.FC<RuralWeeklyReportProps> = ({
         const p = item.pallet;
         const matchesNumber = p.number.toString().includes(q);
         const matchesRef = p.reference?.toLowerCase().includes(q);
-        const matchesRemito = p.remitoNumber?.toLowerCase().includes(q);
+        const matchesRemito = p.remitoNumber?.toLowerCase().includes(q) || p.palletRemitoNumber?.toLowerCase().includes(q);
         const matchesItems = p.items.some(i => 
           i.sku.toLowerCase().includes(q) || 
           i.description.toLowerCase().includes(q) ||
@@ -253,6 +253,7 @@ export const RuralWeeklyReport: React.FC<RuralWeeklyReportProps> = ({
           'Pallet #': `Pallet #${pallet.number}`,
           'Estado': pallet.status,
           'Condición Semanal': isRemittedThisWeek ? 'Remitido Esta Semana' : 'En Existencia',
+          'N° Remito Pallet': pallet.palletRemitoNumber || '',
           'N° Remito': pallet.remitoNumber || 'Sin Remito',
           'Fecha Remito': pallet.remitoDate ? formatDateFull(new Date(pallet.remitoDate)) : '-',
           'Fecha Creación': formatDateFull(new Date(pallet.createdAt)),
@@ -269,6 +270,7 @@ export const RuralWeeklyReport: React.FC<RuralWeeklyReportProps> = ({
             'Pallet #': `Pallet #${pallet.number}`,
             'Estado': pallet.status,
             'Condición Semanal': isRemittedThisWeek ? 'Remitido Esta Semana' : 'En Existencia',
+            'N° Remito Pallet': pallet.palletRemitoNumber || '',
             'N° Remito': pallet.remitoNumber || 'Sin Remito',
             'Fecha Remito': pallet.remitoDate ? formatDateFull(new Date(pallet.remitoDate)) : '-',
             'Fecha Creación': formatDateFull(new Date(pallet.createdAt)),
@@ -634,13 +636,20 @@ export const RuralWeeklyReport: React.FC<RuralWeeklyReportProps> = ({
                         )}
                       </td>
                       <td className="p-3.5 font-mono">
-                        {pallet.remitoNumber ? (
-                          <span className="bg-zinc-800 text-amber-300 font-black px-2 py-1 rounded text-xs border border-zinc-700">
-                            Remito #{pallet.remitoNumber}
-                          </span>
-                        ) : (
-                          <span className="text-zinc-600 italic">Sin Remito (Activo)</span>
-                        )}
+                        <div className="flex flex-col gap-1 items-start">
+                          {pallet.palletRemitoNumber && (
+                            <span className="bg-zinc-800 text-amber-400 font-black px-2 py-0.5 rounded text-xs border border-amber-500/30">
+                              Remito: {pallet.palletRemitoNumber}
+                            </span>
+                          )}
+                          {pallet.remitoNumber ? (
+                            <span className="bg-zinc-800 text-zinc-200 font-black px-2 py-0.5 rounded text-xs border border-zinc-700">
+                              Grupo #{pallet.remitoNumber}
+                            </span>
+                          ) : !pallet.palletRemitoNumber ? (
+                            <span className="text-zinc-600 italic">Sin Remito (Activo)</span>
+                          ) : null}
+                        </div>
                       </td>
                       <td className="p-3.5 text-zinc-400 font-mono text-[11px]">
                         {formatDateFull(new Date(pallet.createdAt))}

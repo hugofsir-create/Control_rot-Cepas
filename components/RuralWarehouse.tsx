@@ -155,6 +155,7 @@ export const RuralWarehouse: React.FC<RuralWarehouseProps> = ({
             'Pallet #': `Pallet #${p.number}`,
             'Referencia': p.reference || '',
             'Estado': p.status,
+            'N° Remito Pallet': p.palletRemitoNumber || '',
             'N° Remito': p.remitoNumber || 'Sin Remito',
             'Fecha Remito': p.remitoDate ? formatDateFull(new Date(p.remitoDate)) : '-',
             'Fecha Creación': formatDateFull(new Date(p.createdAt)),
@@ -170,6 +171,7 @@ export const RuralWarehouse: React.FC<RuralWarehouseProps> = ({
             'Pallet #': `Pallet #${p.number}`,
             'Referencia': p.reference || '',
             'Estado': p.status,
+            'N° Remito Pallet': p.palletRemitoNumber || '',
             'N° Remito': p.remitoNumber || 'Sin Remito',
             'Fecha Remito': p.remitoDate ? formatDateFull(new Date(p.remitoDate)) : '-',
             'Fecha Creación': formatDateFull(new Date(p.createdAt)),
@@ -198,7 +200,7 @@ export const RuralWarehouse: React.FC<RuralWarehouseProps> = ({
       const q = searchQuery.toLowerCase().trim();
       const matchNum = p.number.toString().includes(q);
       const matchRef = p.reference?.toLowerCase().includes(q);
-      const matchRemito = p.remitoNumber?.toLowerCase().includes(q);
+      const matchRemito = p.remitoNumber?.toLowerCase().includes(q) || p.palletRemitoNumber?.toLowerCase().includes(q);
       const matchItems = p.items.some(i => 
         i.sku.toLowerCase().includes(q) || 
         i.description.toLowerCase().includes(q) ||
@@ -571,11 +573,21 @@ export const RuralWarehouse: React.FC<RuralWarehouseProps> = ({
                   </div>
                 </div>
 
-                {/* Remito Tag if assigned */}
-                {pallet.remitoNumber && (
-                  <div className="mt-3 p-2 bg-zinc-950 border border-zinc-800 rounded-xl flex items-center justify-between text-xs">
+                {/* Independent Pallet Remito Tag if assigned */}
+                {pallet.palletRemitoNumber && (
+                  <div className="mt-3 p-2 bg-zinc-950 border border-amber-500/25 rounded-xl flex items-center justify-between text-xs">
                     <span className="text-zinc-300 font-mono font-bold flex items-center gap-1.5">
                       <Tag className="w-3.5 h-3.5 text-amber-500" />
+                      Remito Pallet <span className="text-amber-400 font-black">{pallet.palletRemitoNumber}</span>
+                    </span>
+                  </div>
+                )}
+
+                {/* Remito Group Tag if assigned */}
+                {pallet.remitoNumber && (
+                  <div className="mt-2 p-2 bg-zinc-950 border border-zinc-800 rounded-xl flex items-center justify-between text-xs">
+                    <span className="text-zinc-300 font-mono font-bold flex items-center gap-1.5">
+                      <Tag className="w-3.5 h-3.5 text-zinc-400" />
                       Remito <span className="text-amber-400 font-black">#{pallet.remitoNumber}</span>
                     </span>
                     {pallet.remitoDate && (

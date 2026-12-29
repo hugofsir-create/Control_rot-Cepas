@@ -46,6 +46,11 @@ export const PrintLabel: React.FC<PrintLabelProps> = ({ pallets, onBack }) => {
                                <Calendar className="w-5 h-5" /> 
                                FECHA: {new Date(pallet.createdAt).toLocaleDateString()}
                           </div>
+                          {pallet.warehouse === 'LA_RURAL' && pallet.palletRemitoNumber && (
+                               <div className="flex items-center gap-2 text-black text-xl uppercase mt-2 font-black font-mono">
+                                  REMITO: {pallet.palletRemitoNumber}
+                               </div>
+                          )}
                           {pallet.reference && (
                                <div className="flex items-center gap-2 text-black text-2xl uppercase mt-4 border-t-4 border-slate-100 pt-2 font-black">
                                   REF: {pallet.reference}

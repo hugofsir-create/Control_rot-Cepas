@@ -5,7 +5,7 @@ import { Button } from './ui/Button.tsx';
 import { generatePalletSummary } from '../services/geminiService.ts';
 import { 
   ArrowLeft, Plus, Trash2, Lock, Printer, Bot, Unlock, 
-  X, Search, PackageSearch, Loader2, ClipboardCheck, Edit
+  X, Search, PackageSearch, Loader2, ClipboardCheck, Edit, FileText, Check
 } from 'lucide-react';
 
 interface PalletDetailProps {
@@ -58,6 +58,38 @@ export const PalletDetail: React.FC<PalletDetailProps> = ({
 
   const isClosed = pallet.status === PalletStatus.CLOSED;
   const isRural = pallet.warehouse === 'LA_RURAL';
+  const showPalletRemitoPanel = isRural && (isClosed || pallet.status === PalletStatus.REMITTED);
+
+  const [tempPalletRemito, setTempPalletRemito] = useState(pallet.palletRemitoNumber || '');
+  const [remitoSaved, setRemitoSaved] = useState(false);
+
+  useEffect(() => {
+    setTempPalletRemito(pallet.palletRemitoNumber || '');
+  }, [pallet.palletRemitoNumber, pallet.id]);
+
+  const handleSavePalletRemito = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const cleaned = tempPalletRemito.trim().toUpperCase();
+    if (cleaned.length > 64) {
+      alert('El número de remito es demasiado largo (máximo 64 caracteres).');
+      return;
+    }
+    onUpdatePallet({
+      ...pallet,
+      palletRemitoNumber: cleaned || undefined
+    });
+    setTempPalletRemito(cleaned);
+    setRemitoSaved(true);
+    setTimeout(() => setRemitoSaved(false), 2000);
+  };
+
+  const handleClearPalletRemito = () => {
+    setTempPalletRemito('');
+    onUpdatePallet({
+      ...pallet,
+      palletRemitoNumber: undefined
+    });
+  };
 
   const filteredMaterials = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
@@ -257,9 +289,14 @@ export const PalletDetail: React.FC<PalletDetailProps> = ({
                   Cargas Cepas
                 </span>
               )}
+              {isRural && pallet.palletRemitoNumber && (
+                <span className="text-[10px] tracking-widest px-2 py-0.5 rounded border font-black bg-zinc-800 text-amber-400 border-amber-500/30 uppercase font-mono">
+                  Remito: {pallet.palletRemitoNumber}
+                </span>
+              )}
               {pallet.remitoNumber && (
-                <span className="text-[10px] tracking-widest px-2 py-0.5 rounded border font-black bg-zinc-800 text-amber-400 border-zinc-700 uppercase">
-                  Remito #{pallet.remitoNumber}
+                <span className="text-[10px] tracking-widest px-2 py-0.5 rounded border font-black bg-zinc-800 text-zinc-300 border-zinc-700 uppercase">
+                  {isRural ? `Grupo #${pallet.remitoNumber}` : `Remito #${pallet.remitoNumber}`}
                 </span>
               )}
               <span className={`text-[10px] tracking-widest px-2 py-0.5 rounded border font-black ${isClosed ? 'bg-zinc-800 text-zinc-400 border-zinc-700' : 'bg-amber-500/10 text-amber-400 border-amber-500/30'}`}>
@@ -289,6 +326,79 @@ export const PalletDetail: React.FC<PalletDetailProps> = ({
       </div>
 
       <div className="flex-1 flex flex-col lg:flex-row p-3 lg:p-6 gap-4 lg:gap-6 overflow-y-auto lg:overflow-hidden min-h-0">
+        {/* Asignación de Número de Remito para pallet cerrado (Solo Bodega La Rural) */}
+        {showPalletRemitoPanel && (
+          <div className="w-full lg:w-[340px] xl:w-[360px] flex-shrink-0 flex flex-col min-h-0">
+            <form
+              onSubmit={handleSavePalletRemito}
+              className="bg-zinc-900 rounded-[1.75rem] border border-zinc-800 shadow-2xl p-5 space-y-4"
+            >
+              <div className="space-y-1">
+                <h3 className="text-[10px] font-black text-zinc-400 uppercase tracking-widest italic flex items-center gap-2">
+                  <FileText className="w-3.5 h-3.5 text-amber-500" /> Remito del Pallet
+                </h3>
+                <p className="text-[11px] text-zinc-500 leading-snug">
+                  Asigna un número de remito independiente al <span className="text-zinc-300 font-bold">Pallet #{pallet.number}</span>.
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[9px] font-black text-zinc-500 uppercase tracking-widest ml-1">
+                  Número de Remito
+                </label>
+                <input
+                  type="text"
+                  maxLength={64}
+                  value={tempPalletRemito}
+                  onChange={(e) => setTempPalletRemito(e.target.value)}
+                  placeholder="EJ: 0004-00012345"
+                  className="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-700 text-amber-400 font-mono font-black text-sm rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none uppercase"
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  type="submit"
+                  className="flex-1 py-2.5 text-xs font-black uppercase rounded-xl"
+                >
+                  {remitoSaved ? (
+                    <>
+                      <Check className="w-4 h-4 mr-1.5" /> Guardado
+                    </>
+                  ) : (
+                    'Guardar Remito'
+                  )}
+                </Button>
+                {pallet.palletRemitoNumber && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={handleClearPalletRemito}
+                    className="py-2.5 px-3 text-xs bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-red-400 rounded-xl"
+                    title="Quitar número de remito"
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                )}
+              </div>
+
+              {pallet.palletRemitoNumber && (
+                <div className="p-3 bg-zinc-950 border border-zinc-800 rounded-xl flex items-center justify-between text-xs">
+                  <span className="text-zinc-500 text-[10px] font-bold uppercase tracking-wider">Asignado</span>
+                  <span className="font-mono font-black text-amber-400">{pallet.palletRemitoNumber}</span>
+                </div>
+              )}
+
+              {pallet.remitoNumber && (
+                <div className="p-3 bg-zinc-950 border border-zinc-800 rounded-xl flex items-center justify-between text-xs">
+                  <span className="text-zinc-500 text-[10px] font-bold uppercase tracking-wider">Grupo Remito</span>
+                  <span className="font-mono font-bold text-zinc-300">#{pallet.remitoNumber}</span>
+                </div>
+              )}
+            </form>
+          </div>
+        )}
+
         {/* Selector de Materiales */}
         {!isClosed && (
           <div className="w-full lg:w-[410px] xl:w-[440px] flex-shrink-0 flex flex-col lg:h-full min-h-0">

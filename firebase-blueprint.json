@@ -30,6 +30,7 @@
         "remitoNumber": { "type": "string" },
         "remitoDate": { "type": "string" },
         "remitoId": { "type": "string" },
+        "palletRemitoNumber": { "type": "string" },
         "sequenceArchived": { "type": "boolean" }
       },
       "required": ["id", "number", "items", "status", "createdAt"]

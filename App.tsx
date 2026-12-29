@@ -754,6 +754,14 @@ const App: React.FC = () => {
                   addLog('Material Cargado', `${newItem.quantity}x ${newItem.sku} añadidos al Pallet #${p.number}`, 'INFO');
                 } else if (oldPallet.items.length > p.items.length) {
                   addLog('Material Eliminado', `Se retiró un item del Pallet #${p.number}`, 'DANGER');
+                } else if (oldPallet.palletRemitoNumber !== p.palletRemitoNumber) {
+                  addLog(
+                    'Remito Pallet Actualizado',
+                    p.palletRemitoNumber
+                      ? `Se asignó el Remito ${p.palletRemitoNumber} al Pallet #${p.number} (Bodega La Rural)`
+                      : `Se quitó el número de remito del Pallet #${p.number} (Bodega La Rural)`,
+                    'INFO'
+                  );
                 }
               }
               setPallets(prev => prev.map(old => old.id === p.id ? p : old));
