@@ -88,7 +88,7 @@ export const RuralRemitoList: React.FC<RuralRemitoListProps> = ({
       'VALOR': 'SKU',
       'C': 'DESCRIPCIÓN',
       'D': 'CANTIDAD',
-      'E': 'N° ENTREGA',
+      'E': 'N° REMITO',
       'F': 'N° VIAJE',
       'G': 'NOTAS'
     });
@@ -153,7 +153,7 @@ export const RuralRemitoList: React.FC<RuralRemitoListProps> = ({
             'SKU': '(VACÍO)',
             'Descripción': 'Pallet sin items',
             'Cantidad': 0,
-            'N° Entrega': '',
+            'N° Remito Item': '',
             'N° Viaje': '',
             'Nota Remito': remito.note || ''
           });
@@ -167,7 +167,7 @@ export const RuralRemitoList: React.FC<RuralRemitoListProps> = ({
               'SKU': item.sku,
               'Descripción': item.description,
               'Cantidad': item.quantity,
-              'N° Entrega': item.deliveryNumber || '',
+              'N° Remito Item': item.deliveryNumber || '',
               'N° Viaje': item.tripNumber || '',
               'Nota Remito': remito.note || ''
             });
@@ -479,7 +479,7 @@ export const RuralRemitoList: React.FC<RuralRemitoListProps> = ({
                                       <tr className="text-[10px] font-black uppercase text-zinc-500 border-b border-zinc-800/50">
                                         <th className="py-1 px-2">SKU</th>
                                         <th className="py-1 px-2">Descripción</th>
-                                        <th className="py-1 px-2 text-center">N° Entrega</th>
+                                        <th className="py-1 px-2 text-center">N° Remito</th>
                                         <th className="py-1 px-2 text-center">N° Viaje</th>
                                         <th className="py-1 px-2 text-right">Cantidad</th>
                                       </tr>

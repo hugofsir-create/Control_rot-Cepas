@@ -259,7 +259,7 @@ export const RuralWeeklyReport: React.FC<RuralWeeklyReportProps> = ({
           'SKU': '(VACÍO)',
           'Descripción': 'Pallet sin items cargados',
           'Cantidad': 0,
-          'N° Entrega': '',
+          'N° Remito Item': '',
           'N° Viaje': '',
           'Nota': pallet.reference || ''
         });
@@ -275,7 +275,7 @@ export const RuralWeeklyReport: React.FC<RuralWeeklyReportProps> = ({
             'SKU': item.sku,
             'Descripción': item.description,
             'Cantidad': item.quantity,
-            'N° Entrega': item.deliveryNumber || '',
+            'N° Remito Item': item.deliveryNumber || '',
             'N° Viaje': item.tripNumber || '',
             'Nota': item.note || pallet.reference || ''
           });

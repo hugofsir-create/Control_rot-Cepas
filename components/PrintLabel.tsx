@@ -78,7 +78,7 @@ export const PrintLabel: React.FC<PrintLabelProps> = ({ pallets, onBack }) => {
                           <tr className="bg-black text-white border-2 border-black">
                               <th className="py-3 px-4 font-black border-2 border-black w-24 text-center text-xl uppercase">Cant.</th>
                               <th className="py-3 px-4 font-black border-2 border-black text-xl uppercase">SKU / Descripción</th>
-                              <th className="py-3 px-4 font-black border-2 border-black w-48 text-center text-xs uppercase">Datos Entrega</th>
+                              <th className="py-3 px-4 font-black border-2 border-black w-48 text-center text-xs uppercase">{pallet.warehouse === 'LA_RURAL' ? 'Datos Remito' : 'Datos Entrega'}</th>
                           </tr>
                       </thead>
                       <tbody className="border-x-2 border-b-2 border-black">
@@ -98,7 +98,7 @@ export const PrintLabel: React.FC<PrintLabelProps> = ({ pallets, onBack }) => {
                                   </td>
                                   <td className="py-4 px-4 text-center align-middle font-mono text-sm font-black">
                                       <div className="flex flex-col gap-2">
-                                        {item.deliveryNumber && <div className="border border-black p-1">E: {item.deliveryNumber}</div>}
+                                        {item.deliveryNumber && <div className="border border-black p-1">{pallet.warehouse === 'LA_RURAL' ? 'R:' : 'E:'} {item.deliveryNumber}</div>}
                                         {item.tripNumber && <div className="border border-black p-1">V: {item.tripNumber}</div>}
                                         {!item.deliveryNumber && !item.tripNumber && <span className="text-slate-300">---</span>}
                                       </div>

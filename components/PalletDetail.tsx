@@ -57,6 +57,7 @@ export const PalletDetail: React.FC<PalletDetailProps> = ({
   };
 
   const isClosed = pallet.status === PalletStatus.CLOSED;
+  const isRural = pallet.warehouse === 'LA_RURAL';
 
   const filteredMaterials = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
@@ -375,12 +376,14 @@ export const PalletDetail: React.FC<PalletDetailProps> = ({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[9px] font-black text-zinc-500 uppercase tracking-widest ml-1">Entrega (Opcional)</label>
+                    <label className="text-[9px] font-black text-zinc-500 uppercase tracking-widest ml-1">
+                      {isRural ? 'Remito (Opcional)' : 'Entrega (Opcional)'}
+                    </label>
                     <input 
                       type="text"
                       value={deliveryNumber}
                       onChange={(e) => setDeliveryNumber(e.target.value)}
-                      placeholder="ENTREGA..."
+                      placeholder={isRural ? 'REMITO...' : 'ENTREGA...'}
                       className="w-full p-2 bg-zinc-950 border border-zinc-800 text-xs font-bold text-zinc-300 rounded-xl focus:ring-1 focus:ring-amber-500 outline-none uppercase"
                     />
                   </div>
@@ -439,7 +442,7 @@ export const PalletDetail: React.FC<PalletDetailProps> = ({
                         <div className="text-[8px] text-zinc-600 font-black uppercase tracking-widest flex flex-wrap items-center gap-x-2 gap-y-0.5">
                            <div className="flex items-center gap-1"><span className="text-zinc-500">SKU:</span> {item.sku}</div>
                            {item.tripNumber && <div className="flex items-center gap-1"><span className="text-zinc-500">VIAJE:</span> {item.tripNumber}</div>}
-                           {item.deliveryNumber && <div className="flex items-center gap-1"><span className="text-zinc-500">ENTREGA:</span> {item.deliveryNumber}</div>}
+                           {item.deliveryNumber && <div className="flex items-center gap-1"><span className="text-zinc-500">{isRural ? 'REMITO:' : 'ENTREGA:'}</span> {item.deliveryNumber}</div>}
                            {item.note && <div className="flex items-center gap-1 text-amber-500/70"><span className="text-zinc-500">NOTA:</span> {item.note}</div>}
                            {materials.find(m => m.sku === item.sku)?.boxesPerPallet && (
                              <div className="flex items-center gap-1 text-amber-500/50">

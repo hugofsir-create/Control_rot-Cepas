@@ -161,7 +161,7 @@ export const RuralWarehouse: React.FC<RuralWarehouseProps> = ({
             'SKU': item.sku,
             'Descripción': item.description,
             'Cantidad': item.quantity,
-            'N° Entrega': item.deliveryNumber || '',
+            'N° Remito Item': item.deliveryNumber || '',
             'N° Viaje': item.tripNumber || '',
             'Nota Item': item.note || ''
           }))
@@ -176,7 +176,7 @@ export const RuralWarehouse: React.FC<RuralWarehouseProps> = ({
             'SKU': '(VACÍO)',
             'Descripción': 'Pallet sin items',
             'Cantidad': 0,
-            'N° Entrega': '',
+            'N° Remito Item': '',
             'N° Viaje': '',
             'Nota Item': ''
           }]
